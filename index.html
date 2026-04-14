@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CinePlus Movie Search</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #121c2f;
+      --surface: #1f2b43;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --border: rgba(148, 163, 184, 0.18);
+      --radius: 24px;
+      --shadow: 0 24px 60px rgba(0, 0, 0, 0.22);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, rgba(245, 158, 11, 0.08), transparent 32%),
+                  linear-gradient(180deg, #07101f 0%, #0b1220 100%);
+      color: var(--text);
+    }
+
+    .page {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+
+    header .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 18px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(3rem, 5vw, 4.5rem);
+      line-height: 0.95;
+      letter-spacing: -0.06em;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      margin: 20px auto 0;
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.8;
+    }
+
+    .search-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      box-shadow: var(--shadow);
+      margin-bottom: 42px;
+    }
+
+    .search-panel h2 {
+      margin: 0 0 16px;
+      font-size: 1.85rem;
+      letter-spacing: -0.04em;
+    }
+
+    .search-panel p {
+      margin: 0 0 24px;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    .ais-SearchBox {
+      width: 100%;
+    }
+
+    .ais-SearchBox-form {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ais-SearchBox-input {
+      flex: 1 1 300px;
+      min-height: 58px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      padding: 0 22px;
+      background: rgba(255,255,255,0.04);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .ais-SearchBox-input::placeholder {
+      color: var(--muted);
+    }
+
+    .ais-SearchBox-submit {
+      background: var(--accent);
+      color: #0b1220;
+      border: none;
+      border-radius: 18px;
+      padding: 0 32px;
+      min-width: 160px;
+      cursor: pointer;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .ais-SearchBox-submit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 16px 30px rgba(245, 158, 11, 0.22);
+    }
+
+    .stats-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      flex-wrap: wrap;
+    }
+
+    .hits-grid {
+      display: grid;
+      grid-template-columns: repeat( auto-fit, minmax(300px, 1fr) );
+      gap: 24px;
+    }
+
+    .movie-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 16px 36px rgba(0,0,0,0.2);
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+    }
+
+    .movie-image {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      background: linear-gradient(180deg, rgba(14, 19, 35, 0.9), rgba(14, 19, 35, 0.6));
+    }
+
+    .movie-details {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
+    }
+
+    .movie-title {
+      margin: 0;
+      font-size: 1.35rem;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .movie-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .movie-tag {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 999px;
+      padding: 8px 14px;
+    }
+
+    .movie-overview {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.75;
+      min-height: 6.5rem;
+      overflow: hidden;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+    }
+
+    .empty-state {
+      padding: 56px 24px;
+      border: 1px dashed var(--border);
+      border-radius: 24px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(255,255,255,0.02);
+    }
+
+    #search-heading {
+      font-size: 2rem;
+      font-weight: 700;
+      margin: 32px 0 18px;
+      text-align: center;
+      color: var(--text);
+    }
+
+    footer {
+      margin-top: 56px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 768px) {
+      .page {
+        padding: 24px 16px 48px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="eyebrow">CinePlus</div>
+      <h1>Search the Movie Library</h1>
+      <p>Instant movie search powered by Algolia. Find titles, genres, ratings, and poster previews from your connected movie dataset.</p>
+    </header>
+
+    <section class="search-panel">
+      <h2>Find any movie</h2>
+      <p>Type a title, genre, description, or rating to explore the full Algolia movie index.</p>
+      <form class="ais-SearchBox-form" action="" method="get">
+        <input id="search-input" type="text" name="q" class="ais-SearchBox-input" placeholder="Search movies by title, genre, rating, or description..." />
+        <button type="submit" class="ais-SearchBox-submit">Search</button>
+      </form>
+      <div class="stats-container">
+        <div id="search-stats"></div>
+      </div>
+    </section>
+
+    <section id="search-results">
+      <h2 id="search-heading"></h2>
+      <div id="hits" class="hits-grid"></div>
+    </section>
+
+  <script>
+    const ALGOLIA_APP_ID = '8G25GTST2Y';
+    const ALGOLIA_SEARCH_KEY = 'bcd8a508225d800370c758f7d15c6a19';
+    const ALGOLIA_INDEX = 'movies';
+
+    function safeText(value) {
+      return value ? String(value) : '';
+    }
+
+    function getPosterUrl(hit) {
+      return hit.poster_url ? hit.poster_url : 'https://via.placeholder.com/600x338.png?text=No+Poster';
+    }
+
+    function formatGenres(hit) {
+      const genres = hit.genre || [];
+      if (Array.isArray(genres)) {
+        return genres.join(', ');
+      }
+      return genres || 'Unknown';
+    }
+
+    function renderHit(hit) {
+      const title = safeText(hit.title) || 'Movie title unavailable';
+      const rating = safeText(hit.rating) || 'N/A';
+      const year = safeText(hit.release_year) || 'N/A';
+      const overview = safeText(hit.overview) || 'No description available.';
+      const poster = getPosterUrl(hit);
+      const genres = formatGenres(hit);
+
+      return `
+        <article class="movie-card">
+          <img src="${poster}" alt="Poster for ${title}" class="movie-image" loading="lazy" />
+          <div class="movie-details">
+            <div>
+              <h3 class="movie-title">${title}</h3>
+              <div class="movie-meta">
+                <span class="movie-tag">Rating: ${rating}</span>
+                <span class="movie-tag">Year: ${year}</span>
+                <span class="movie-tag">Genre: ${genres}</span>
+              </div>
+            </div>
+            <p class="movie-overview">${overview}</p>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderResults(data) {
+      const heading = document.querySelector('#search-heading');
+      const statsContainer = document.querySelector('#search-stats');
+      const hitsContainer = document.querySelector('#hits');
+      const query = new URLSearchParams(window.location.search).get('q') || '';
+
+      heading.textContent = query ? `Search Results for "${query}"` : '';
+      if (!data || !data.hits || data.hits.length === 0) {
+        statsContainer.innerHTML = query ? `<p>0 results found</p>` : '';
+        hitsContainer.innerHTML = '<div class="empty-state">No movies found. Try another title, genre, or keyword.</div>';
+        return;
+      }
+
+      statsContainer.innerHTML = `<p>${data.nbHits} result${data.nbHits === 1 ? '' : 's'} found in ${data.processingTimeMS}ms</p>`;
+      hitsContainer.innerHTML = data.hits.map(renderHit).join('');
+    }
+
+    async function searchAlgolia(query) {
+      const url = `https://${ALGOLIA_APP_ID}-dsn.algolia.net/1/indexes/${ALGOLIA_INDEX}/query`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Algolia-API-Key': ALGOLIA_SEARCH_KEY,
+          'X-Algolia-Application-Id': ALGOLIA_APP_ID,
+        },
+        body: JSON.stringify({ query, hitsPerPage: 24 }),
+      });
+
+      if (!response.ok) {
+        document.querySelector('#hits').innerHTML = '<div class="empty-state">Search failed. Please try again later.</div>';
+        document.querySelector('#search-stats').innerHTML = '';
+        return;
+      }
+
+      const data = await response.json();
+      renderResults(data);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const query = new URLSearchParams(window.location.search).get('q') || '';
+      const searchInput = document.querySelector('#search-input');
+      if (searchInput) {
+        searchInput.value = query;
+      }
+
+      if (query) {
+        searchAlgolia(query);
+      } else {
+        document.querySelector('#hits').innerHTML = '<div class="empty-state">Enter a movie title or keyword to search.</div>';
+      }
+    });
+  </script>
+</body>
+</html>
